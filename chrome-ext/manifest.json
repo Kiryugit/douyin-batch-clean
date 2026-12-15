@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "抖音批量清理 dy-clean",
-  "version": "1.2.0",
-  "description": "网页抖音悬浮面板：批量取消喜欢/收藏、删除作品",
+  "version": "1.8.4",
+  "description": "网页抖音悬浮面板：批量取消喜欢/收藏、删除作品、关注列表管理取关（互关保护）",
   "content_scripts": [
     {
       "matches": ["*://www.douyin.com/*"],
