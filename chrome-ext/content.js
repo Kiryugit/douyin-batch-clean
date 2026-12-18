@@ -6,7 +6,7 @@
     return;
   }
   window.__dyCleanTM = true;
-  console.log("[dy-clean] chrome-ext v1.8.4 loaded", location.href);
+  console.log("[dy-clean] chrome-ext v1.8.5 loaded", location.href);
 
   function t(el) {
     return ((el && (el.innerText || el.textContent)) || "").replace(/\s+/g, " ").trim();
@@ -228,8 +228,11 @@
       ".card:hover{box-shadow:0 18px 54px rgba(0,0,0,.7),0 0 46px rgba(34,211,238,.2),inset 0 0 0 1px rgba(34,211,238,.1)}" +
       ".card:after{content:'';position:absolute;inset:0;pointer-events:none;" +
       "background:radial-gradient(120% 70% at 0% 0%,rgba(34,211,238,.16),transparent 58%)}" +
-      "header{position:relative;z-index:2;padding:12px 14px 10px;cursor:pointer;user-select:none;" +
+      "header{position:relative;z-index:2;padding:12px 14px 10px;cursor:grab;user-select:none;" +
       "border-bottom:1px solid rgba(34,211,238,.1);transition:border-color .3s}" +
+      "header:active{cursor:grabbing}" +
+      ".card.dragging{box-shadow:0 22px 60px rgba(0,0,0,.72),0 0 54px rgba(34,211,238,.3),inset 0 0 0 1px rgba(34,211,238,.24)}" +
+      ".grip{color:#22d3ee;opacity:.5;letter-spacing:-2px;font-size:11px;flex:0 0 auto}" +
       ".brand{display:flex;align-items:center;gap:7px}" +
       ".mark{color:#22d3ee;font:11px/1 " + MONO + ";opacity:.75;letter-spacing:-1px}" +
       ".title{font:700 13px/1 " + MONO + ";letter-spacing:2.2px;color:#dff8ff;" +
@@ -362,11 +365,11 @@
       "font:9px/15px " + MONO + ";color:#dff8ff;letter-spacing:.6px;text-shadow:0 0 6px rgba(0,0,0,.9)}" +
       "</style>" +
       "<div class='card' id='card'>" +
-      "<header id='hdr'>" +
+      "<header id='hdr' title='按住拖动 · 点击折叠'>" +
       "<div class='brand'><span class='mark'>//</span><span class='title'>DY·CLEAN</span>" +
-      "<span class='ver'>v1.8.4</span></div>" +
+      "<span class='ver'>v1.8.5</span></div>" +
       "<div class='sub'><span class='dot'></span><span id='status'>STANDBY</span>" +
-      "<span class='hint'>douyin purge console</span></div>" +
+      "<span class='hint'>douyin purge console</span><span class='grip'>⋮⋮</span></div>" +
       "</header>" +
       "<div class='body' id='body'>" +
       "<div class='views'>" +
@@ -427,7 +430,76 @@
     var cntEl = sh.getElementById("cnt");
     var logCount = 0;
 
-    sh.getElementById("hdr").addEventListener("click", function () {
+    /* ---------- 拖动面板：拖标题栏移动，位置存 localStorage；轻点仍是折叠 ---------- */
+    var POS_KEY = "__dyCleanPos";
+    var hdr = sh.getElementById("hdr");
+    var dragState = null;
+    var dragJustEnded = false;
+    function clampPanelPos(x, y) {
+      var w = host.offsetWidth || 352;
+      var h = host.offsetHeight || 240;
+      var maxX = Math.max(0, innerWidth - w);
+      var maxY = Math.max(0, innerHeight - Math.min(h, 48));
+      return { x: Math.min(Math.max(0, x), maxX), y: Math.min(Math.max(0, y), maxY) };
+    }
+    function applyPanelPos(x, y, save) {
+      var p = clampPanelPos(x, y);
+      host.style.left = p.x + "px";
+      host.style.top = p.y + "px";
+      host.style.right = "auto";
+      host.style.bottom = "auto";
+      if (save) { try { localStorage.setItem(POS_KEY, JSON.stringify(p)); } catch (e) {} }
+    }
+    (function restorePanelPos() {
+      try {
+        var raw = localStorage.getItem(POS_KEY);
+        if (!raw) return;
+        var o = JSON.parse(raw);
+        if (o && isFinite(o.x) && isFinite(o.y)) applyPanelPos(+o.x, +o.y, false);
+      } catch (e) {}
+    })();
+    function onDragMove(e) {
+      if (!dragState) return;
+      var dx = e.clientX - dragState.sx, dy = e.clientY - dragState.sy;
+      if (!dragState.moved) {
+        if (dx * dx + dy * dy < 16) return;
+        dragState.moved = true;
+        hdr.classList.add("dragging");
+        cardEl.classList.add("dragging");
+      }
+      applyPanelPos(dragState.ox + dx, dragState.oy + dy, false);
+    }
+    function onDragEnd() {
+      if (!dragState) return;
+      window.removeEventListener("mousemove", onDragMove, true);
+      window.removeEventListener("mouseup", onDragEnd, true);
+      window.removeEventListener("blur", onDragEnd);
+      hdr.classList.remove("dragging");
+      cardEl.classList.remove("dragging");
+      if (dragState.moved) {
+        dragJustEnded = true;
+        setTimeout(function () { dragJustEnded = false; }, 120);
+        var r = host.getBoundingClientRect();
+        applyPanelPos(r.left, r.top, true);
+      }
+      dragState = null;
+    }
+    hdr.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      var r = host.getBoundingClientRect();
+      dragState = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
+      window.addEventListener("mousemove", onDragMove, true);
+      window.addEventListener("mouseup", onDragEnd, true);
+      window.addEventListener("blur", onDragEnd);
+      e.preventDefault();
+    });
+    window.addEventListener("resize", function () {
+      if (dragState || !host.style.left) return;
+      applyPanelPos(parseFloat(host.style.left) || 0, parseFloat(host.style.top) || 0, true);
+    });
+
+    hdr.addEventListener("click", function () {
+      if (dragJustEnded) return;
       cardEl.classList.toggle("collapsed");
     });
 
@@ -1833,7 +1905,7 @@
       await runAll(targets, true);
     });
 
-    log("控制台就绪 v1.8.4 · 扫描/清理进度条 + 右键锁定保护 + 取关日志落盘文档");
+    log("控制台就绪 v1.8.5 · 扫描/清理进度条 + 右键锁定保护 + 取关日志落盘文档");
     setInterval(function () { keepPanelOnTop(); }, 500);
   }
 
