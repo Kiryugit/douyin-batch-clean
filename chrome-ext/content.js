@@ -6,7 +6,7 @@
     return;
   }
   window.__dyCleanTM = true;
-  console.log("[dy-clean] chrome-ext v1.8.5 loaded", location.href);
+  console.log("[dy-clean] chrome-ext v1.8.6 loaded", location.href);
 
   function t(el) {
     return ((el && (el.innerText || el.textContent)) || "").replace(/\s+/g, " ").trim();
@@ -219,7 +219,7 @@
 
     sh.innerHTML =
       "<style>" +
-      ".card{position:relative;width:352px;overflow:hidden;border-radius:14px;" +
+      ".card{position:relative;width:640px;overflow:hidden;border-radius:14px;" +
       "border:1px solid rgba(34,211,238,.26);" +
       "background:linear-gradient(160deg,rgba(10,16,22,.97),rgba(5,8,12,.99));color:#d7e3ea;" +
       "font:12px/1.55 " + SANS + ";" +
@@ -246,7 +246,16 @@
       "@keyframes pulse{0%,100%{opacity:.4;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}" +
       ".running .dot{background:#22e0a1;box-shadow:0 0 11px #22e0a1;animation-duration:.9s}" +
       ".hint{margin-left:auto;opacity:.5;letter-spacing:.4px}" +
-      ".body{padding:0 14px 14px;position:relative;z-index:2}" +
+      ".body{padding:0 14px 14px;position:relative;z-index:2;display:flex;gap:13px;align-items:stretch}" +
+      ".main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}" +
+      ".view{display:flex;flex-direction:column;min-width:0}" +
+      ".side{flex:0 0 246px;width:246px;display:flex;flex-direction:column;min-height:0}" +
+      ".frow2{display:flex;gap:8px;margin-top:10px}" +
+      ".frow2 .primary,.frow2 .ghost{margin-top:0;flex:1 1 0;width:auto;min-width:0}" +
+      ".frow2 .ghost{font-size:11px;padding:11px 0;letter-spacing:.4px;white-space:nowrap;" +
+      "overflow:hidden;text-overflow:ellipsis}" +
+      "@media(max-width:668px){.card{width:calc(100vw - 20px)}" +
+      ".body{flex-direction:column}.side{flex:none;width:auto}.log{height:130px;min-height:0;flex:none}}" +
       ".card.collapsed .body{display:none}" +
       ".card.collapsed header{border-bottom-color:transparent}" +
       ".views{display:flex;gap:6px;margin:12px 0 2px}" +
@@ -306,7 +315,7 @@
       ".fsearch{flex:1;min-width:0;padding:6px 8px;border-radius:7px;border:1px solid rgba(34,211,238,.18);" +
       "background:rgba(3,7,10,.7);color:#d7e3ea;font:11px " + SANS + ";outline:none;transition:all .2s}" +
       ".fsearch:focus{border-color:rgba(34,211,238,.5);box-shadow:0 0 12px rgba(34,211,238,.15)}" +
-      ".flist{height:190px;overflow:auto;margin-top:8px;padding:4px 6px;border-radius:9px;" +
+      ".flist{flex:1 1 auto;height:232px;overflow:auto;margin-top:8px;padding:4px 6px;border-radius:9px;" +
       "border:1px solid rgba(34,211,238,.13);background:rgba(3,7,10,.78);scrollbar-width:thin}" +
       ".flist::-webkit-scrollbar{width:5px}" +
       ".flist::-webkit-scrollbar-thumb{background:rgba(34,211,238,.22);border-radius:3px}" +
@@ -322,9 +331,9 @@
       ".frow.locked{cursor:not-allowed;opacity:.72}" +
       ".frow.locked .fname{color:#8a9aa5}" +
       ".fempty{padding:24px 8px;text-align:center;font-size:11px;color:#4e6472}" +
-      ".log{height:150px;overflow:auto;padding:8px 9px;border-radius:9px;" +
+      ".log{flex:1 1 auto;min-height:150px;overflow:auto;padding:8px 9px;border-radius:9px;" +
       "border:1px solid rgba(34,211,238,.13);background:rgba(3,7,10,.78);" +
-      "font:10.5px/1.65 " + MONO + ";scrollbar-width:thin}" +
+      "font:10px/1.6 " + MONO + ";scrollbar-width:thin}" +
       ".log::-webkit-scrollbar{width:5px}" +
       ".log::-webkit-scrollbar-thumb{background:rgba(34,211,238,.22);border-radius:3px}" +
       ".log::-webkit-scrollbar-track{background:transparent}" +
@@ -334,19 +343,25 @@
       ".row .ts{color:#3f5a68;flex:0 0 auto}" +
       ".row .tag{flex:0 0 auto;font-weight:700;letter-spacing:.4px}" +
       ".row .msg{color:#a4b8c4;word-break:break-word}" +
+      ".logempty{padding:16px 4px;text-align:center;font:10.5px/1.8 " + SANS + ";color:#3d5563;letter-spacing:.3px}" +
       ".row.info .tag{color:#22d3ee}" +
       ".row.ok .tag{color:#22e0a1}.row.ok{border-left-color:rgba(34,224,161,.45)}" +
       ".row.warn .tag{color:#f5b455}.row.warn{border-left-color:rgba(245,180,85,.45)}" +
       ".row.error .tag{color:#ff6b86}.row.error{border-left-color:rgba(255,107,134,.5)}" +
-      ".confirm{display:none;margin-top:10px;padding:11px 12px;border-radius:10px;" +
-      "border:1px solid rgba(255,107,134,.5);background:rgba(255,92,122,.08);" +
-      "box-shadow:0 0 22px rgba(255,92,122,.14)}" +
-      ".confirm.show{display:block;animation:in .22s ease-out}" +
-      ".cf-title{font-size:12.5px;font-weight:700;color:#ffb3c1;letter-spacing:.4px}" +
-      ".cf-text{margin-top:5px;font-size:11.5px;line-height:1.65;color:#d6aab6}" +
+      ".confirm{display:none;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;" +
+      "background:radial-gradient(120% 90% at 50% 40%,rgba(28,8,14,.86),rgba(4,7,10,.94));" +
+      "backdrop-filter:blur(3px)}" +
+      ".confirm.show{display:flex;animation:fade .18s ease-out}" +
+      "@keyframes fade{from{opacity:0}to{opacity:1}}" +
+      ".cf-box{width:318px;padding:16px 16px 14px;border-radius:13px;animation:pop .2s cubic-bezier(.2,1.2,.4,1);" +
+      "border:1px solid rgba(255,107,134,.55);background:linear-gradient(168deg,rgba(34,14,20,.99),rgba(10,5,8,.99));" +
+      "box-shadow:0 22px 60px rgba(0,0,0,.7),0 0 40px rgba(255,92,122,.22)}" +
+      "@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}" +
+      ".cf-title{font-size:13px;font-weight:700;color:#ffb3c1;letter-spacing:.5px}" +
+      ".cf-text{margin-top:7px;font-size:11.5px;line-height:1.7;color:#d6aab6}" +
       ".cf-text b{color:#ffd7e0}" +
-      ".cf-row{display:flex;gap:7px;margin-top:9px}" +
-      ".cf-row button{flex:1;padding:8px 0;border-radius:8px;cursor:pointer;font-size:12px;" +
+      ".cf-row{display:flex;gap:8px;margin-top:12px}" +
+      ".cf-row button{flex:1;padding:9px 0;border-radius:8px;cursor:pointer;font-size:12px;" +
       "letter-spacing:.6px;transition:all .2s ease}" +
       ".danger{border:1px solid rgba(255,107,134,.7);background:rgba(255,92,122,.2);" +
       "color:#ffd7e0;font-weight:700}" +
@@ -367,16 +382,18 @@
       "<div class='card' id='card'>" +
       "<header id='hdr' title='按住拖动 · 点击折叠'>" +
       "<div class='brand'><span class='mark'>//</span><span class='title'>DY·CLEAN</span>" +
-      "<span class='ver'>v1.8.5</span></div>" +
+      "<span class='ver'>v1.8.6</span></div>" +
       "<div class='sub'><span class='dot'></span><span id='status'>STANDBY</span>" +
       "<span class='hint'>douyin purge console</span><span class='grip'>⋮⋮</span></div>" +
       "</header>" +
       "<div class='body' id='body'>" +
+      "<div class='main'>" +
       "<div class='views'>" +
       "<button class='vtab active' id='vClean'>⌁ 清理</button>" +
       "<button class='vtab' id='vFollow'>◉ 关注</button>" +
       "</div>" +
-      "<div id='viewClean'>" +
+      "<div class='prog' id='prog'><div class='prog-fill' id='progFill'></div><span class='prog-txt' id='progTxt'></span></div>" +
+      "<div class='view' id='viewClean'>" +
       "<div class='label'>TARGETS<span class='rule'></span></div>" +
       "<div class='chips'>" +
       "<label class='chip'><input type='checkbox' id='likes' checked><span>喜欢</span></label>" +
@@ -390,9 +407,9 @@
       "<button class='primary' id='go'><span class='sheen'></span>▶ 执行清理</button>" +
       "<button class='ghost' id='diag'>⌁ 诊断当前页面</button>" +
       "</div>" +
-      "<div id='viewFollow' style='display:none'>" +
+      "<div class='view' id='viewFollow' style='display:none'>" +
       "<div class='label'>关注管理<span class='rule'></span><span class='count' id='fcnt'>0</span></div>" +
-      "<div class='note'>先扫描整理关注列表，再勾选要取关的人（可全选 / 单选）。<b>互相关注自动锁定保护</b>，不会被取关。<br>想保护某个非互关的人：<b>右键那一行</b> → 锁定保护（会记住）。</div>" +
+      "<div class='note'><b>互关自动保护</b> · 想护住某人：<b>右键那一行</b> → 锁定</div>" +
       "<button class='primary' id='fscan'><span class='sheen'></span>⟳ 扫描关注列表</button>" +
       "<div class='fstats' id='fstats'>尚未扫描</div>" +
       "<div class='fbar'>" +
@@ -400,27 +417,32 @@
       "<input class='fsearch' id='fsearch' placeholder='搜索名字…'>" +
       "</div>" +
       "<div class='flist' id='flist'><div class='fempty'>点上方「扫描关注列表」开始</div></div>" +
+      "<div class='frow2'>" +
       "<button class='primary' id='fgo'><span class='sheen'></span>取关所选 (0)</button>" +
-      "<button class='ghost' id='flogdir'>📁 设置日志文件夹（文档）</button>" +
+      "<button class='ghost' id='flogdir'>📁 日志目录</button>" +
       "</div>" +
-      "<div class='prog' id='prog'><div class='prog-fill' id='progFill'></div><span class='prog-txt' id='progTxt'></span></div>" +
+      "</div>" +
+      "</div>" +
+      "<div class='side'>" +
       "<div class='label'>CONSOLE<span class='rule'></span><span class='count' id='cnt'>0</span></div>" +
-      "<div class='log' id='log'></div>" +
-      "<div class='confirm' id='confirm'>" +
+      "<div class='log' id='log'><div class='logempty'>待命中 · 任务日志会显示在这里</div></div>" +
+      "</div>" +
+      "</div>" +
+      "<div class='confirm' id='confirm'><div class='cf-box'>" +
       "<div class='cf-title'>⚠ 确认现在真的开始清理？</div>" +
       "<div class='cf-text' id='cfText'></div>" +
       "<div class='cf-row'>" +
       "<button class='ghost' id='cfNo'>先等等</button>" +
       "<button class='danger' id='cfYes'>确认，开始清理</button>" +
-      "</div></div>" +
-      "<div class='confirm' id='fconfirm'>" +
+      "</div></div></div>" +
+      "<div class='confirm' id='fconfirm'><div class='cf-box'>" +
       "<div class='cf-title'>⚠ 确认取关所选用户？</div>" +
       "<div class='cf-text' id='fcfText'></div>" +
       "<div class='cf-row'>" +
       "<button class='ghost' id='fcfNo'>先等等</button>" +
       "<button class='danger' id='fcfYes'>确认取关</button>" +
-      "</div></div>" +
-      "</div></div>";
+      "</div></div></div>" +
+      "</div>";
     document.body.appendChild(host);
     /* 右键菜单宿主必须排在面板之后，否则同 z-index 会被面板盖住 */
     if (ctxHost && document.body.lastElementChild !== ctxHost) document.body.appendChild(ctxHost);
@@ -585,6 +607,10 @@
       console.log("[dy-clean]", m);
       var box = sh.getElementById("log");
       if (!box) return;
+      if (logCount === 0) {
+        var ph = box.querySelector(".logempty");
+        if (ph) ph.remove();
+      }
       var row = document.createElement("div");
       row.className = "row " + (type || "info");
       var ts = document.createElement("span");
@@ -1782,7 +1808,12 @@
     }
     function updateLogDirLabel() {
       var b = sh.getElementById("flogdir");
-      if (b) b.textContent = logDirHandle ? ("📁 日志文件夹：" + logDirHandle.name) : "📁 设置日志文件夹（文档）";
+      if (b) {
+        b.textContent = logDirHandle ? ("📁 " + logDirHandle.name) : "📁 选择日志目录";
+        b.title = logDirHandle
+          ? "取关日志将追加写入 " + logDirHandle.name + "\\dy-clean-unfollow.log（点击可换目录）"
+          : "点一次授权「文档」目录，之后取关记录自动落盘";
+      }
     }
     async function initLogDir() {
       logDirHandle = (await idbGet("dir")) || null;
@@ -1905,7 +1936,7 @@
       await runAll(targets, true);
     });
 
-    log("控制台就绪 v1.8.5 · 扫描/清理进度条 + 右键锁定保护 + 取关日志落盘文档");
+    log("控制台就绪 v1.8.6 · 扫描/清理进度条 + 右键锁定保护 + 取关日志落盘文档");
     setInterval(function () { keepPanelOnTop(); }, 500);
   }
 
