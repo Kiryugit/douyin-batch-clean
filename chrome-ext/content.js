@@ -269,6 +269,7 @@
       "font:700 19px/1 " + MONO + ";color:#bff4ff;text-shadow:0 0 14px rgba(34,211,238,.85)}" +
       ".card.collapsed .fab::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;" +
       "background:#22d3ee;box-shadow:0 0 9px #22d3ee;right:12px;bottom:12px}" +
+      ".card.collapsed.running .fab::after{background:#22e0a1;box-shadow:0 0 9px #22e0a1}" +
       ".views{display:flex;gap:6px;margin:12px 0 2px}" +
       ".vtab{flex:1;padding:8px 0;border-radius:8px;cursor:pointer;font:700 11px/1 " + MONO + ";" +
       "letter-spacing:1.5px;border:1px solid rgba(34,211,238,.16);background:rgba(34,211,238,.03);" +
