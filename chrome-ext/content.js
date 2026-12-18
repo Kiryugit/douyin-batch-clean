@@ -6,7 +6,7 @@
     return;
   }
   window.__dyCleanTM = true;
-  console.log("[dy-clean] chrome-ext v1.8.6 loaded", location.href);
+  console.log("[dy-clean] chrome-ext v1.8.7 loaded", location.href);
 
   function t(el) {
     return ((el && (el.innerText || el.textContent)) || "").replace(/\s+/g, " ").trim();
@@ -256,8 +256,19 @@
       "overflow:hidden;text-overflow:ellipsis}" +
       "@media(max-width:668px){.card{width:calc(100vw - 20px)}" +
       ".body{flex-direction:column}.side{flex:none;width:auto}.log{height:130px;min-height:0;flex:none}}" +
-      ".card.collapsed .body{display:none}" +
-      ".card.collapsed header{border-bottom-color:transparent}" +
+      ".card.collapsed{width:56px;height:56px;border-radius:50%;padding:0;" +
+      "background:linear-gradient(160deg,rgba(14,32,40,.98),rgba(6,12,16,.99));" +
+      "box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 22px rgba(34,211,238,.35)}" +
+      ".card.collapsed .body,.card.collapsed .views{display:none}" +
+      ".card.collapsed header{padding:0;border:0;width:56px;height:56px;display:flex;" +
+      "align-items:center;justify-content:center}" +
+      ".card.collapsed .brand,.card.collapsed .sub,.card.collapsed .ver," +
+      ".card.collapsed .hint,.card.collapsed .grip{display:none!important}" +
+      ".fab{display:none}" +
+      ".card.collapsed .fab{display:flex;align-items:center;justify-content:center;width:100%;height:100%;" +
+      "font:700 19px/1 " + MONO + ";color:#bff4ff;text-shadow:0 0 14px rgba(34,211,238,.85)}" +
+      ".card.collapsed .fab::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;" +
+      "background:#22d3ee;box-shadow:0 0 9px #22d3ee;right:12px;bottom:12px}" +
       ".views{display:flex;gap:6px;margin:12px 0 2px}" +
       ".vtab{flex:1;padding:8px 0;border-radius:8px;cursor:pointer;font:700 11px/1 " + MONO + ";" +
       "letter-spacing:1.5px;border:1px solid rgba(34,211,238,.16);background:rgba(34,211,238,.03);" +
@@ -382,9 +393,10 @@
       "<div class='card' id='card'>" +
       "<header id='hdr' title='按住拖动 · 点击折叠'>" +
       "<div class='brand'><span class='mark'>//</span><span class='title'>DY·CLEAN</span>" +
-      "<span class='ver'>v1.8.6</span></div>" +
+      "<span class='ver'>v1.8.7</span></div>" +
       "<div class='sub'><span class='dot'></span><span id='status'>STANDBY</span>" +
       "<span class='hint'>douyin purge console</span><span class='grip'>⋮⋮</span></div>" +
+      "<span class='fab' id='fab'>⌁</span>" +
       "</header>" +
       "<div class='body' id='body'>" +
       "<div class='main'>" +
@@ -454,9 +466,23 @@
 
     /* ---------- 拖动面板：拖标题栏移动，位置存 localStorage；轻点仍是折叠 ---------- */
     var POS_KEY = "__dyCleanPos";
+    var COLLAPSE_KEY = "__dyCleanCollapsed";
     var hdr = sh.getElementById("hdr");
     var dragState = null;
     var dragJustEnded = false;
+    function setCollapsed(on) {
+      cardEl.classList.toggle("collapsed", on);
+      hdr.title = on ? "展开面板（按住可拖动）" : "按住拖动 · 点击收成圆球";
+      try { localStorage.setItem(COLLAPSE_KEY, on ? "1" : "0"); } catch (e) {}
+    }
+    (function restoreCollapsed() {
+      try {
+        if (localStorage.getItem(COLLAPSE_KEY) === "1") {
+          cardEl.classList.add("collapsed");
+          hdr.title = "展开面板（按住可拖动）";
+        }
+      } catch (e) {}
+    })();
     function clampPanelPos(x, y) {
       var w = host.offsetWidth || 352;
       var h = host.offsetHeight || 240;
@@ -522,7 +548,7 @@
 
     hdr.addEventListener("click", function () {
       if (dragJustEnded) return;
-      cardEl.classList.toggle("collapsed");
+      setCollapsed(!cardEl.classList.contains("collapsed"));
     });
 
     function setStatus(txt, running) {
@@ -1936,7 +1962,7 @@
       await runAll(targets, true);
     });
 
-    log("控制台就绪 v1.8.6 · 扫描/清理进度条 + 右键锁定保护 + 取关日志落盘文档");
+    log("控制台就绪 v1.8.7 · 扫描/清理进度条 + 右键锁定保护 + 取关日志落盘文档");
     setInterval(function () { keepPanelOnTop(); }, 500);
   }
 
